@@ -225,57 +225,42 @@
       border-color: rgba(201,162,39,0.4);
     }
 
-    /* ===== PODIUM ===== */
-    #podium { padding-top: 2rem; }
-    .podium-wrap {
-      display: flex; align-items: flex-end; justify-content: center;
-      gap: 1rem; min-height: 420px; padding: 2rem 0;
+    /* ===== RANK TIERS ===== */
+    #rank-tiers { padding-top: 2rem; }
+    .tier-list { display: flex; flex-direction: column; gap: 1rem; max-width: 900px; margin: 0 auto; }
+    .tier-row {
+      display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center;
+      padding: 1.25rem 1.5rem; animation: fadeUp 0.5s ease backwards;
     }
-    .podium-slot {
-      flex: 1; max-width: 280px; display: flex; flex-direction: column; align-items: center;
-      animation: fadeUp 0.6s ease backwards;
+    .tier-row:nth-child(1) { animation-delay: 0.05s; }
+    .tier-row:nth-child(2) { animation-delay: 0.12s; }
+    .tier-row:nth-child(3) { animation-delay: 0.19s; }
+    .tier-left { display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+    .tier-badge {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 900; line-height: 1;
     }
-    .podium-slot.second { animation-delay: 0.1s; }
-    .podium-slot.first { animation-delay: 0.2s; }
-    .podium-slot.third { animation-delay: 0.3s; }
-    .podium-slot.first { order: 2; }
-    .podium-slot.second { order: 1; }
-    .podium-slot.third { order: 3; }
-    .podium-card {
-      width: 100%; padding: 2rem 1.5rem; text-align: center;
-      position: relative; overflow: hidden;
+    .tier-score {
+      font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text-muted);
+      text-transform: uppercase; margin-top: 0.35rem;
     }
-    .podium-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    .tier-row.tier-top .tier-badge { color: var(--gold-light); }
+    .tier-row.tier-mid .tier-badge { color: var(--silver); }
+    .tier-row.tier-rest .tier-badge { color: var(--bronze); }
+    .tier-right { min-width: 0; }
+    .tier-label {
+      font-size: 0.65rem; letter-spacing: 0.2em; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 0.6rem;
     }
-    .podium-slot.first .podium-card::before { background: linear-gradient(90deg, transparent, var(--gold-light), transparent); }
-    .podium-slot.second .podium-card::before { background: linear-gradient(90deg, transparent, var(--silver), transparent); }
-    .podium-slot.third .podium-card::before { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
-    .podium-medal {
-      font-size: 2.5rem; margin-bottom: 0.5rem;
+    .tier-players { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tier-player {
+      padding: 0.45rem 0.9rem; background: rgba(0,0,0,0.25);
+      border: 1px solid var(--glass-border); border-radius: 50px;
+      font-family: var(--font-display); font-size: 0.85rem; color: var(--cream);
+      cursor: pointer; transition: all 0.25s;
     }
-    .podium-rank-num {
-      font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.3em;
-      color: var(--text-muted); margin-bottom: 0.5rem;
-    }
-    .podium-name {
-      font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
-      color: var(--cream); margin-bottom: 0.25rem;
-    }
-    .podium-score {
-      font-family: var(--font-display); font-size: 2.2rem; font-weight: 900;
-    }
-    .podium-slot.first .podium-score { color: var(--gold-light); }
-    .podium-slot.second .podium-score { color: var(--silver); }
-    .podium-slot.third .podium-score { color: var(--bronze); }
-    .podium-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
-    .podium-base {
-      width: 100%; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-      margin-top: 1rem;
-    }
-    .podium-slot.first .podium-base { height: 120px; background: linear-gradient(180deg, rgba(201,162,39,0.3), rgba(201,162,39,0.1)); }
-    .podium-slot.second .podium-base { height: 80px; background: linear-gradient(180deg, rgba(184,196,206,0.25), rgba(184,196,206,0.08)); }
-    .podium-slot.third .podium-base { height: 50px; background: linear-gradient(180deg, rgba(205,127,50,0.25), rgba(205,127,50,0.08)); }
+    .tier-player:hover { border-color: var(--gold); color: var(--gold-light); background: rgba(201,162,39,0.1); }
+    .tier-player.winner { border-color: var(--gold-dark); background: rgba(201,162,39,0.12); }
+    .tier-count { font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-left: 0.25rem; }
 
     /* ===== LEADERBOARD CONTROLS ===== */
     .controls {
@@ -572,10 +557,9 @@
 
     /* ===== RESPONSIVE ===== */
     @media (max-width: 900px) {
-      .podium-wrap { flex-direction: column; align-items: center; min-height: auto; }
-      .podium-slot { max-width: 100%; width: 100%; order: unset !important; }
-      .podium-slot.first { order: -1 !important; }
-      .podium-base { display: none; }
+      .tier-row { grid-template-columns: 1fr; text-align: center; }
+      .tier-left { flex-direction: row; gap: 0.75rem; justify-content: center; min-width: unset; }
+      .tier-players { justify-content: center; }
       .lb-card { grid-template-columns: 1fr; text-align: center; }
       .lb-rank { font-size: 1.5rem; }
       .lb-stats { justify-content: center; }
@@ -621,7 +605,7 @@
       <a href="#hero" class="nav-logo">CLUEDO</a>
       <button class="nav-toggle" id="nav-toggle" aria-label="Menu">☰</button>
       <ul class="nav-links" id="nav-links">
-        <li><a href="#podium">Podium</a></li>
+        <li><a href="#rank-tiers">Standings</a></li>
         <li><a href="#leaderboard">Leaderboard</a></li>
         <li><a href="#hall-of-fame">Hall of Fame</a></li>
         <li><a href="#statistics">Statistics</a></li>
@@ -646,15 +630,15 @@
     <div class="scroll-hint">SCROLL TO INVESTIGATE ↓</div>
   </section>
 
-  <!-- ===== PODIUM ===== -->
-  <section id="podium">
+  <!-- ===== RANK TIERS ===== -->
+  <section id="rank-tiers">
     <div class="container">
       <div class="section-header">
-        <p class="section-tag">Elite Detectives</p>
-        <h2 class="section-title">Top Podium</h2>
-        <p class="section-subtitle">The finest minds of the bureau</p>
+        <p class="section-tag">Current Standings</p>
+        <h2 class="section-title">Score Tiers</h2>
+        <p class="section-subtitle">Detectives grouped by rank — tied scores share the same place</p>
       </div>
-      <div class="podium-wrap" id="podium-wrap"></div>
+      <div class="tier-list" id="tier-list"></div>
     </div>
   </section>
 
@@ -926,7 +910,20 @@
         return a.name.localeCompare(b.name);
       });
 
+      assignLeaderboardRanks(players);
+
       return { players, games, rawRows: validRows };
+    }
+
+    // Same score = same rank; next rank skips (e.g. 1, 2, 2, 2, 2, 6)
+    function assignLeaderboardRanks(players) {
+      let currentRank = 0;
+      for (let i = 0; i < players.length; i++) {
+        if (i === 0 || players[i].leaderboardScore !== players[i - 1].leaderboardScore) {
+          currentRank = i + 1;
+        }
+        players[i].leaderboardRank = currentRank;
+      }
     }
 
     function calcWinStreak(games) {
@@ -1038,7 +1035,7 @@
 
     function renderCritical() {
       renderHero();
-      renderPodium();
+      renderRankTiers();
       renderLeaderboard();
     }
 
@@ -1079,40 +1076,57 @@
       });
     }
 
-    // ===== RENDER: PODIUM =====
-    function renderPodium() {
-      const wrap = document.getElementById('podium-wrap');
-      const top3 = state.players.slice(0, 3);
-      const medals = ['🥈', '🥇', '🥉'];
-      const slots = ['second', 'first', 'third'];
-      const order = [1, 0, 2];
+    // ===== RENDER: RANK TIERS =====
+    function getRankTiers() {
+      const tiers = [];
+      const { players } = state;
+      let i = 0;
+      while (i < players.length) {
+        const rank = players[i].leaderboardRank;
+        const score = players[i].leaderboardScore;
+        const group = [];
+        while (i < players.length && players[i].leaderboardRank === rank) {
+          group.push(players[i]);
+          i++;
+        }
+        tiers.push({ rank, score, players: group });
+      }
+      return tiers;
+    }
 
-      if (!top3.length) {
+    function renderRankTiers() {
+      const wrap = document.getElementById('tier-list');
+      const tiers = getRankTiers();
+
+      if (!tiers.length) {
         wrap.innerHTML = '<div class="empty-state">No detectives on file yet.</div>';
         return;
       }
 
-      wrap.innerHTML = order.map((idx, i) => {
-        const p = top3[idx];
-        if (!p) return '';
+      wrap.innerHTML = tiers.map(tier => {
+        const tierCls = tier.rank === 1 ? 'tier-top' : tier.rank <= 3 ? 'tier-mid' : 'tier-rest';
+        const tiedLabel = tier.players.length > 1
+          ? `<span class="tier-count">· ${tier.players.length} tied</span>` : '';
         return `
-          <div class="podium-slot ${slots[i]}">
-            <div class="glass-card podium-card">
-              <div class="podium-medal">${medals[i]}</div>
-              <div class="podium-rank-num">RANK #${idx + 1}</div>
-              <div class="podium-name">${escapeHtml(p.name)}</div>
-              <div class="podium-score" data-count="${p.leaderboardScore}">0</div>
-              <div class="podium-meta">${p.wins} win${p.wins !== 1 ? 's' : ''} · ${p.gamesPlayed} game${p.gamesPlayed !== 1 ? 's' : ''}</div>
-              <span class="lb-rank-badge ${p.rank.cls}">${p.rank.name}</span>
+          <div class="glass-card tier-row ${tierCls}">
+            <div class="tier-left">
+              <div class="tier-badge">#${tier.rank}</div>
+              <div class="tier-score">${tier.score} pts</div>
             </div>
-            <div class="podium-base"></div>
+            <div class="tier-right">
+              <div class="tier-label">Detectives${tiedLabel}</div>
+              <div class="tier-players">
+                ${tier.players.map(p => `
+                  <span class="tier-player ${p.wins > 0 ? 'winner' : ''}" data-player="${escapeHtml(p.name)}">
+                    ${p.wins > 0 ? '🏆 ' : ''}${escapeHtml(p.name)}
+                  </span>`).join('')}
+              </div>
+            </div>
           </div>`;
       }).join('');
 
-      wrap.querySelectorAll('.podium-score').forEach(el => {
-        const target = parseInt(el.dataset.count, 10);
-        if (firstPaint) el.textContent = target;
-        else animateCount(el, parseInt(el.textContent) || 0, target, 600);
+      wrap.querySelectorAll('.tier-player').forEach(el => {
+        el.addEventListener('click', () => openModal(el.dataset.player));
       });
     }
 
@@ -1143,10 +1157,10 @@
       }
 
       grid.innerHTML = list.map((p, i) => {
-        const globalRank = state.players.indexOf(p) + 1;
+        const r = p.leaderboardRank;
         return `
           <div class="glass-card lb-card" data-player="${escapeHtml(p.name)}" style="animation-delay:${i * 0.05}s">
-            <div class="lb-rank ${globalRank <= 3 ? 'top' : ''}">#${globalRank}</div>
+            <div class="lb-rank ${r <= 3 ? 'top' : ''}">#${r}</div>
             <div class="lb-info">
               <h3>${escapeHtml(p.name)} <span class="lb-rank-badge ${p.rank.cls}">${p.rank.name}</span></h3>
               <div class="lb-stats">
@@ -1368,6 +1382,7 @@
 
       document.getElementById('dossier-body').innerHTML = `
         <div class="dossier-grid">
+          <div class="dossier-stat"><div class="dossier-stat-val">#${p.leaderboardRank}</div><div class="dossier-stat-lbl">Rank</div></div>
           <div class="dossier-stat"><div class="dossier-stat-val">${p.leaderboardScore}</div><div class="dossier-stat-lbl">Leaderboard</div></div>
           <div class="dossier-stat"><div class="dossier-stat-val">${p.totalScore}</div><div class="dossier-stat-lbl">Total Score</div></div>
           <div class="dossier-stat"><div class="dossier-stat-val">${p.wins}</div><div class="dossier-stat-lbl">Wins</div></div>
