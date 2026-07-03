@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLUEDO — Detective Bureau</title>
+  <link rel="preconnect" href="https://docs.google.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <style>
+    /* ===== CSS VARIABLES & RESET ===== */
+    :root {
+      --gold: #c9a227;
+      --gold-light: #f0d060;
+      --gold-dark: #8b6914;
+      --gold-glow: rgba(201,162,39,0.4);
+      --silver: #b8c4ce;
+      --bronze: #cd7f32;
+      --wood-dark: #0d0806;
+      --wood: #1a0f0a;
+      --wood-mid: #2d1810;
+      --burgundy: #3d0f18;
+      --burgundy-light: #5c1a28;
+      --cream: #f5ebe0;
+      --text: #e8ddd0;
+      --text-muted: #9a8b7a;
+      --glass: rgba(255,255,255,0.04);
+      --glass-strong: rgba(255,255,255,0.08);
+      --glass-border: rgba(201,162,39,0.18);
+      --shadow: 0 8px 32px rgba(0,0,0,0.5);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-display: 'Cinzel', serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --rank-rookie: #8b9aab;
+      --rank-detective: #4a90a4;
+      --rank-inspector: #6b8e4e;
+      --rank-chief: #9b59b6;
+      --rank-master: #c9a227;
+      --rank-legendary: #e74c3c;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--wood-dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    ::selection { background: var(--gold); color: var(--wood-dark); }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--wood); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 4px; }
+
+    /* ===== BACKGROUND EFFECTS (CSS-only for performance) ===== */
+    .bg-gradient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(160deg, #0d0806 0%, #1a0f0a 40%, #2d1810 70%, #1a0810 100%);
+    }
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 30%, rgba(201,162,39,0.06) 0%, transparent 60%);
+      animation: glowPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse {
+      0% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .fog {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at 20% 80%, rgba(60,20,30,0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(30,15,10,0.4) 0%, transparent 50%);
+      animation: fogDrift 20s ease-in-out infinite alternate;
+    }
+    @keyframes fogDrift {
+      0% { opacity: 0.6; transform: translateX(-2%); }
+      100% { opacity: 0.9; transform: translateX(2%); }
+    }
+    .vignette {
+      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+    }
+
+    /* ===== LOADING ===== */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--wood-dark);
+      transition: opacity 0.8s, visibility 0.8s;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s, visibility 0.3s; }
+    .loader-ring {
+      width: 64px; height: 64px; border: 3px solid var(--glass-border);
+      border-top-color: var(--gold); border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text {
+      font-family: var(--font-display); color: var(--gold);
+      margin-top: 1.5rem; letter-spacing: 0.3em; font-size: 0.85rem;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 10; }
+    section { padding: 5rem 0; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-tag {
+      font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.4em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700; color: var(--cream);
+    }
+    .section-subtitle {
+      font-family: var(--font-serif); font-size: 1.15rem; color: var(--text-muted);
+      font-style: italic; margin-top: 0.5rem;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1rem 0; transition: background 0.3s, backdrop-filter 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(13,8,6,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+      color: var(--gold); letter-spacing: 0.15em; text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.8rem;
+      letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-toggle { display: none; background: none; border: none; color: var(--gold); font-size: 1.5rem; cursor: pointer; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding-top: 5rem; position: relative;
+    }
+    .hero-content { max-width: 900px; padding: 2rem; }
+    .hero-content > * { animation: fadeUp 0.7s ease backwards; }
+    .hero-badge { animation-delay: 0.05s !important; }
+    .hero-title { animation-delay: 0.15s !important; }
+    .hero-subtitle { animation-delay: 0.25s !important; }
+    .hero-game { animation-delay: 0.35s !important; }
+    .hero-stats { animation-delay: 0.45s !important; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge {
+      display: inline-block; padding: 0.4rem 1.2rem;
+      border: 1px solid var(--glass-border); border-radius: 50px;
+      font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold);
+      background: var(--glass); backdrop-filter: blur(10px); margin-bottom: 2rem;
+    }
+    .hero-title {
+      font-family: var(--font-display); font-size: clamp(3.5rem, 12vw, 8rem);
+      font-weight: 900; line-height: 0.95;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dark) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; filter: drop-shadow(0 0 40px var(--gold-glow));
+      letter-spacing: 0.05em;
+    }
+    .hero-subtitle {
+      font-family: var(--font-display); font-size: clamp(1rem, 3vw, 1.5rem);
+      color: var(--cream); letter-spacing: 0.5em; margin: 1rem 0 0.5rem;
+      font-weight: 400;
+    }
+    .hero-game {
+      font-family: var(--font-serif); font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: var(--gold-light); font-style: italic; margin: 1.5rem 0 2rem;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 3rem;
+    }
+    .hero-stat {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 1.2rem 2rem;
+      backdrop-filter: blur(12px); min-width: 120px;
+    }
+    .hero-stat-value {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--gold);
+    }
+    .hero-stat-label {
+      font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-muted);
+      text-transform: uppercase; margin-top: 0.25rem;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      color: var(--text-muted); font-size: 0.75rem; letter-spacing: 0.2em;
+      animation: bounce 2s ease infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass-card {
+      background: linear-gradient(135deg, var(--glass-strong) 0%, var(--glass) 100%);
+      border: 1px solid var(--glass-border); border-radius: var(--radius);
+      backdrop-filter: blur(16px); box-shadow: var(--shadow);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s, border-color 0.35s;
+    }
+    .glass-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6), 0 0 30px var(--gold-glow);
+      border-color: rgba(201,162,39,0.4);
+    }
+
+    /* ===== PODIUM ===== */
+    #podium { padding-top: 2rem; }
+    .podium-wrap {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 1rem; min-height: 420px; padding: 2rem 0;
+    }
+    .podium-slot {
+      flex: 1; max-width: 280px; display: flex; flex-direction: column; align-items: center;
+      animation: fadeUp 0.6s ease backwards;
+    }
+    .podium-slot.second { animation-delay: 0.1s; }
+    .podium-slot.first { animation-delay: 0.2s; }
+    .podium-slot.third { animation-delay: 0.3s; }
+    .podium-slot.first { order: 2; }
+    .podium-slot.second { order: 1; }
+    .podium-slot.third { order: 3; }
+    .podium-card {
+      width: 100%; padding: 2rem 1.5rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .podium-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .podium-slot.first .podium-card::before { background: linear-gradient(90deg, transparent, var(--gold-light), transparent); }
+    .podium-slot.second .podium-card::before { background: linear-gradient(90deg, transparent, var(--silver), transparent); }
+    .podium-slot.third .podium-card::before { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
+    .podium-medal {
+      font-size: 2.5rem; margin-bottom: 0.5rem;
+    }
+    .podium-rank-num {
+      font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.3em;
+      color: var(--text-muted); margin-bottom: 0.5rem;
+    }
+    .podium-name {
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
+      color: var(--cream); margin-bottom: 0.25rem;
+    }
+    .podium-score {
+      font-family: var(--font-display); font-size: 2.2rem; font-weight: 900;
+    }
+    .podium-slot.first .podium-score { color: var(--gold-light); }
+    .podium-slot.second .podium-score { color: var(--silver); }
+    .podium-slot.third .podium-score { color: var(--bronze); }
+    .podium-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+    .podium-base {
+      width: 100%; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      margin-top: 1rem;
+    }
+    .podium-slot.first .podium-base { height: 120px; background: linear-gradient(180deg, rgba(201,162,39,0.3), rgba(201,162,39,0.1)); }
+    .podium-slot.second .podium-base { height: 80px; background: linear-gradient(180deg, rgba(184,196,206,0.25), rgba(184,196,206,0.08)); }
+    .podium-slot.third .podium-base { height: 50px; background: linear-gradient(180deg, rgba(205,127,50,0.25), rgba(205,127,50,0.08)); }
+
+    /* ===== LEADERBOARD CONTROLS ===== */
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; align-items: center;
+    }
+    .search-box {
+      flex: 1; min-width: 200px; position: relative;
+    }
+    .search-box input {
+      width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: var(--font-body); font-size: 0.9rem;
+      backdrop-filter: blur(10px); transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .search-box input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 20px var(--gold-glow); }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 1rem;
+    }
+    .sort-select, .filter-btn {
+      padding: 0.85rem 1.2rem; background: var(--glass);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+      color: var(--text); font-family: var(--font-body); font-size: 0.85rem;
+      cursor: pointer; backdrop-filter: blur(10px); transition: all 0.3s;
+    }
+    .sort-select:focus { outline: none; border-color: var(--gold); }
+    .filter-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn { letter-spacing: 0.05em; }
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(201,162,39,0.15); border-color: var(--gold); color: var(--gold-light);
+    }
+
+    /* ===== LEADERBOARD CARDS ===== */
+    .leaderboard-grid { display: grid; gap: 1rem; }
+    .lb-card {
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 1.5rem; align-items: center; padding: 1.5rem 2rem;
+      cursor: pointer;
+      animation: fadeUp 0.45s ease backwards;
+    }
+    .lb-rank {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 900;
+      color: var(--text-muted); min-width: 50px; text-align: center;
+    }
+    .lb-rank.top { color: var(--gold); }
+    .lb-info h3 {
+      font-family: var(--font-display); font-size: 1.2rem; color: var(--cream);
+      margin-bottom: 0.35rem;
+    }
+    .lb-rank-badge {
+      display: inline-block; padding: 0.15rem 0.6rem; border-radius: 50px;
+      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      font-weight: 600; margin-left: 0.5rem; vertical-align: middle;
+    }
+    .lb-stats {
+      display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: 0.5rem;
+    }
+    .lb-stat { font-size: 0.8rem; color: var(--text-muted); }
+    .lb-stat strong { color: var(--gold); font-weight: 600; }
+    .lb-score-block { text-align: right; }
+    .lb-main-score {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--gold-light);
+    }
+    .lb-main-label { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text-muted); text-transform: uppercase; }
+    .lb-open {
+      padding: 0.6rem 1.2rem; background: transparent;
+      border: 1px solid var(--gold-dark); border-radius: var(--radius-sm);
+      color: var(--gold); font-family: var(--font-display); font-size: 0.7rem;
+      letter-spacing: 0.15em; cursor: pointer; transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .lb-open:hover { background: var(--gold); color: var(--wood-dark); }
+
+    /* ===== RANK COLORS ===== */
+    .rank-rookie { background: rgba(139,154,171,0.2); color: var(--rank-rookie); border: 1px solid var(--rank-rookie); }
+    .rank-detective { background: rgba(74,144,164,0.2); color: var(--rank-detective); border: 1px solid var(--rank-detective); }
+    .rank-inspector { background: rgba(107,142,78,0.2); color: var(--rank-inspector); border: 1px solid var(--rank-inspector); }
+    .rank-chief { background: rgba(155,89,182,0.2); color: var(--rank-chief); border: 1px solid var(--rank-chief); }
+    .rank-master { background: rgba(201,162,39,0.2); color: var(--rank-master); border: 1px solid var(--rank-master); }
+    .rank-legendary { background: rgba(231,76,60,0.2); color: var(--rank-legendary); border: 1px solid var(--rank-legendary); }
+
+    /* ===== HALL OF FAME ===== */
+    .hof-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;
+    }
+    .hof-card { padding: 1.75rem; text-align: center; position: relative; overflow: hidden; }
+    .hof-card::after {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(201,162,39,0.05), transparent);
+      animation: hofShine 8s linear infinite; pointer-events: none;
+    }
+    @keyframes hofShine { to { transform: rotate(360deg); } }
+    .hof-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .hof-title {
+      font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.2em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    .hof-name {
+      font-family: var(--font-display); font-size: 1.3rem; color: var(--cream); font-weight: 700;
+    }
+    .hof-value { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.35rem; }
+
+    /* ===== CHARTS ===== */
+    .charts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;
+    }
+    .chart-card { padding: 1.5rem; }
+    .chart-card h4 {
+      font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.1em;
+      color: var(--gold); margin-bottom: 1rem; text-transform: uppercase;
+    }
+    .chart-wrap { position: relative; height: 260px; }
+
+    /* ===== GAME HISTORY ===== */
+    .game-list { display: grid; gap: 1rem; }
+    .game-card { overflow: hidden; }
+    .game-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem; cursor: pointer; gap: 1rem;
+    }
+    .game-header-left { display: flex; align-items: center; gap: 1rem; }
+    .game-num {
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 900;
+      color: var(--gold); min-width: 60px;
+    }
+    .game-title-text { font-family: var(--font-display); font-size: 1rem; color: var(--cream); }
+    .game-winner-badge {
+      padding: 0.3rem 0.8rem; background: rgba(201,162,39,0.15);
+      border: 1px solid var(--gold-dark); border-radius: 50px;
+      font-size: 0.75rem; color: var(--gold-light);
+    }
+    .game-chevron { color: var(--text-muted); transition: transform 0.3s; font-size: 1.2rem; }
+    .game-card.expanded .game-chevron { transform: rotate(180deg); }
+    .game-body {
+      max-height: 0; overflow: hidden; transition: max-height 0.5s ease;
+      border-top: 0 solid var(--glass-border);
+    }
+    .game-card.expanded .game-body {
+      max-height: 800px; border-top-width: 1px;
+    }
+    .game-players {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem; padding: 1.25rem 1.5rem;
+    }
+    .game-player {
+      padding: 1rem; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+    }
+    .game-player.winner { border-color: var(--gold-dark); background: rgba(201,162,39,0.08); }
+    .gp-name { font-family: var(--font-display); font-size: 0.9rem; color: var(--cream); margin-bottom: 0.35rem; }
+    .gp-score { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+    .gp-answers { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+    .gp-tag {
+      font-size: 0.65rem; padding: 0.15rem 0.4rem; border-radius: 4px;
+      background: rgba(107,142,78,0.2); color: #8bc34a;
+    }
+    .gp-tag.wrong { background: rgba(231,76,60,0.15); color: #e57373; }
+
+    /* ===== MODAL ===== */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+      padding: 1rem; overflow-y: auto;
+    }
+    #modal-overlay.open { opacity: 1; visibility: visible; }
+    .dossier {
+      width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto;
+      background: linear-gradient(160deg, #1a1008 0%, #0d0806 100%);
+      border: 2px solid var(--gold-dark); border-radius: var(--radius);
+      position: relative; transform: scale(0.9) translateY(30px);
+      transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 80px rgba(201,162,39,0.15);
+    }
+    #modal-overlay.open .dossier { transform: scale(1) translateY(0); }
+    .dossier-stamp {
+      position: absolute; top: 2rem; right: 2rem;
+      font-family: var(--font-display); font-size: 0.65rem; letter-spacing: 0.2em;
+      color: rgba(231,76,60,0.6); border: 2px solid rgba(231,76,60,0.4);
+      padding: 0.4rem 0.8rem; transform: rotate(12deg); text-transform: uppercase;
+    }
+    .dossier-close {
+      position: absolute; top: 1rem; left: 1rem; background: none; border: none;
+      color: var(--text-muted); font-size: 1.5rem; cursor: pointer;
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s; z-index: 2;
+    }
+    .dossier-close:hover { background: var(--glass); color: var(--gold); }
+    .dossier-header {
+      text-align: center; padding: 3rem 2rem 2rem;
+      border-bottom: 1px solid var(--glass-border);
+      background: radial-gradient(ellipse at center top, rgba(201,162,39,0.08), transparent 70%);
+    }
+    .dossier-badge {
+      width: 90px; height: 90px; margin: 0 auto 1rem;
+      border-radius: 50%; border: 3px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 2rem; font-weight: 900;
+      color: var(--gold); background: rgba(201,162,39,0.1);
+      box-shadow: 0 0 30px var(--gold-glow);
+    }
+    .dossier-name {
+      font-family: var(--font-display); font-size: 2rem; color: var(--cream); font-weight: 700;
+    }
+    .dossier-body { padding: 2rem; }
+    .dossier-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .dossier-stat {
+      text-align: center; padding: 1rem; background: var(--glass);
+      border-radius: var(--radius-sm); border: 1px solid var(--glass-border);
+    }
+    .dossier-stat-val {
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--gold-light);
+    }
+    .dossier-stat-lbl { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.25rem; }
+    .dossier-section-title {
+      font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 0.2em;
+      color: var(--gold); text-transform: uppercase; margin: 1.5rem 0 1rem;
+      padding-bottom: 0.5rem; border-bottom: 1px solid var(--glass-border);
+    }
+    .top-scores { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .top-score-chip {
+      padding: 0.5rem 1rem; background: rgba(201,162,39,0.12);
+      border: 1px solid var(--gold-dark); border-radius: var(--radius-sm);
+      font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-light);
+    }
+    .game-history-list { display: grid; gap: 0.5rem; }
+    .gh-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem 1rem; background: var(--glass); border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border); font-size: 0.85rem;
+    }
+    .gh-item.win { border-color: var(--gold-dark); }
+    .achievements { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .achievement {
+      padding: 0.4rem 0.8rem; border-radius: 50px; font-size: 0.75rem;
+      background: rgba(201,162,39,0.1); border: 1px solid var(--gold-dark); color: var(--gold-light);
+    }
+    .achievement.locked { opacity: 0.35; filter: grayscale(1); }
+    .rank-progress { margin-top: 1rem; }
+    .rank-progress-bar {
+      height: 8px; background: var(--glass); border-radius: 4px; overflow: hidden; margin-top: 0.5rem;
+    }
+    .rank-progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      border-radius: 4px; transition: width 1s ease;
+    }
+    .rank-progress-text { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center; padding: 3rem 1.5rem; border-top: 1px solid var(--glass-border);
+      color: var(--text-muted); font-size: 0.8rem; position: relative; z-index: 10;
+    }
+    footer span { color: var(--gold); }
+
+    /* ===== REFRESH INDICATOR ===== */
+    .refresh-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #4caf50; margin-left: 0.5rem; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; color: var(--text-muted);
+      font-family: var(--font-serif); font-size: 1.2rem; font-style: italic;
+    }
+
+    /* ===== ERROR BANNER ===== */
+    #error-banner {
+      display: none; position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%);
+      z-index: 200; max-width: 560px; width: calc(100% - 2rem);
+      padding: 1rem 1.25rem; background: rgba(61,15,24,0.95);
+      border: 1px solid rgba(231,76,60,0.5); border-radius: var(--radius-sm);
+      backdrop-filter: blur(12px); text-align: center;
+    }
+    #error-banner.visible { display: block; animation: fadeUp 0.4s ease; }
+    #error-banner p { font-size: 0.9rem; color: var(--text); margin-bottom: 0.75rem; }
+    #error-banner button {
+      padding: 0.5rem 1.25rem; background: var(--gold); color: var(--wood-dark);
+      border: none; border-radius: var(--radius-sm); font-family: var(--font-display);
+      font-size: 0.75rem; letter-spacing: 0.1em; cursor: pointer;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .podium-wrap { flex-direction: column; align-items: center; min-height: auto; }
+      .podium-slot { max-width: 100%; width: 100%; order: unset !important; }
+      .podium-slot.first { order: -1 !important; }
+      .podium-base { display: none; }
+      .lb-card { grid-template-columns: 1fr; text-align: center; }
+      .lb-rank { font-size: 1.5rem; }
+      .lb-stats { justify-content: center; }
+      .lb-score-block { text-align: center; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column; position: absolute;
+        top: 100%; left: 0; right: 0; background: rgba(13,8,6,0.95);
+        padding: 1rem 1.5rem; border-bottom: 1px solid var(--glass-border);
+      }
+      .nav-toggle { display: block; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 3rem 0; }
+      .hero-stats { gap: 1rem; }
+      .hero-stat { padding: 1rem; min-width: 100px; }
+      .controls { flex-direction: column; }
+      .search-box { width: 100%; }
+      .dossier { max-height: 95vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="error-banner" role="alert">
+    <p id="error-message">Could not load case files.</p>
+    <button id="error-retry" type="button">Retry</button>
+  </div>
+  <!-- ===== BACKGROUND LAYERS (CSS-only) ===== -->
+  <div class="bg-gradient"></div>
+  <div class="bg-glow"></div>
+  <div class="fog"></div>
+  <div class="vignette"></div>
+
+  <!-- ===== LOADER ===== -->
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <p class="loader-text">ACCESSING CASE FILES...</p>
+  </div>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="nav">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">CLUEDO</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#podium">Podium</a></li>
+        <li><a href="#leaderboard">Leaderboard</a></li>
+        <li><a href="#hall-of-fame">Hall of Fame</a></li>
+        <li><a href="#statistics">Statistics</a></li>
+        <li><a href="#game-history">Game History</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">EST. VICTORIAN ERA · CASE FILES ACTIVE</div>
+      <h1 class="hero-title">CLUEDO</h1>
+      <p class="hero-subtitle">DETECTIVE BUREAU</p>
+      <p class="hero-game" id="hero-game">Game of the Month — Loading...</p>
+      <div class="hero-stats" id="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-value" data-count="0">0</div><div class="hero-stat-label">Detectives</div></div>
+        <div class="hero-stat"><div class="hero-stat-value" data-count="0">0</div><div class="hero-stat-label">Games Played</div></div>
+        <div class="hero-stat"><div class="hero-stat-value" data-count="0">0</div><div class="hero-stat-label">Cases Solved</div></div>
+      </div>
+    </div>
+    <div class="scroll-hint">SCROLL TO INVESTIGATE ↓</div>
+  </section>
+
+  <!-- ===== PODIUM ===== -->
+  <section id="podium">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">Elite Detectives</p>
+        <h2 class="section-title">Top Podium</h2>
+        <p class="section-subtitle">The finest minds of the bureau</p>
+      </div>
+      <div class="podium-wrap" id="podium-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <section id="leaderboard">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">Rankings</p>
+        <h2 class="section-title">Detective Leaderboard</h2>
+        <p class="section-subtitle">Best 3 game scores determine your standing</p>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search detectives..." autocomplete="off">
+        </div>
+        <select class="sort-select" id="sort-select">
+          <option value="leaderboardScore">Leaderboard Score</option>
+          <option value="totalScore">Total Score</option>
+          <option value="wins">Wins</option>
+          <option value="gamesPlayed">Games Played</option>
+          <option value="accuracy">Accuracy</option>
+          <option value="averageScore">Average</option>
+        </select>
+        <div class="filter-group" id="filter-group">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="winners">Winners</button>
+          <button class="filter-btn" data-filter="veteran">5+ Games</button>
+        </div>
+      </div>
+      <div class="leaderboard-grid" id="leaderboard-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== HALL OF FAME ===== -->
+  <section id="hall-of-fame">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">Legends</p>
+        <h2 class="section-title">Hall of Fame</h2>
+        <p class="section-subtitle">Records that echo through the mansion</p>
+      </div>
+      <div class="hof-grid" id="hof-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== STATISTICS ===== -->
+  <section id="statistics">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">Analytics</p>
+        <h2 class="section-title">Bureau Statistics</h2>
+        <p class="section-subtitle">Data-driven detective work</p>
+      </div>
+      <div class="charts-grid">
+        <div class="glass-card chart-card"><h4>Score Distribution</h4><div class="chart-wrap"><canvas id="chart-distribution"></canvas></div></div>
+        <div class="glass-card chart-card"><h4>Average Scores</h4><div class="chart-wrap"><canvas id="chart-average"></canvas></div></div>
+        <div class="glass-card chart-card"><h4>Wins</h4><div class="chart-wrap"><canvas id="chart-wins"></canvas></div></div>
+        <div class="glass-card chart-card"><h4>Games Played</h4><div class="chart-wrap"><canvas id="chart-games"></canvas></div></div>
+        <div class="glass-card chart-card"><h4>Leaderboard Scores</h4><div class="chart-wrap"><canvas id="chart-leaderboard"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAME HISTORY ===== -->
+  <section id="game-history">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">Archive</p>
+        <h2 class="section-title">Game History</h2>
+        <p class="section-subtitle">Every case, every clue, every accusation</p>
+      </div>
+      <div class="game-list" id="game-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>CLUEDO Detective Bureau · Live data<span class="refresh-dot"></span> · Auto-refreshes every 60s</p>
+    <p style="margin-top:0.5rem;font-family:var(--font-serif);font-style:italic;">"The truth will out."</p>
+  </footer>
+
+  <!-- ===== DETECTIVE DOSSIER MODAL ===== -->
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dossier-name">
+    <div class="dossier" id="dossier">
+      <button class="dossier-close" id="modal-close" aria-label="Close">✕</button>
+      <div class="dossier-stamp">Classified</div>
+      <div class="dossier-header">
+        <div class="dossier-badge" id="dossier-badge">?</div>
+        <h2 class="dossier-name" id="dossier-name">Detective</h2>
+        <span class="lb-rank-badge" id="dossier-rank-badge"></span>
+      </div>
+      <div class="dossier-body" id="dossier-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       CLUEDO DETECTIVE BUREAU — LEADERBOARD ENGINE
+       Single-file app: fetch, parse, calculate, render
+       ============================================================ */
+
+    // ===== CONFIGURATION =====
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR_IiifsL0rOMy2Tr4LIF2mPnHA4UNS9uB9DYK3t823uvoVhhwc8N5Xzj_h3rIdBBkICYhDMMmMN4sb/pub?output=csv';
+    const REFRESH_MS = 60000;
+
+    let csvTextPromise = null;
+
+    function fetchCSVText(forceRefresh) {
+      if (forceRefresh) {
+        csvTextPromise = fetch(CSV_URL, { cache: 'no-store' })
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+      } else if (!csvTextPromise) {
+        csvTextPromise = fetch(CSV_URL)
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+      }
+      return csvTextPromise;
+    }
+
+    // Start CSV fetch as soon as this script runs
+    fetchCSVText(false);
+
+    const RANKS = [
+      { min: 120, name: 'Legendary Detective', cls: 'rank-legendary' },
+      { min: 90,  name: 'Master Detective',    cls: 'rank-master' },
+      { min: 60,  name: 'Chief Inspector',     cls: 'rank-chief' },
+      { min: 40,  name: 'Inspector',           cls: 'rank-inspector' },
+      { min: 20,  name: 'Detective',           cls: 'rank-detective' },
+      { min: 0,   name: 'Rookie',              cls: 'rank-rookie' }
+    ];
+
+    // ===== GLOBAL STATE =====
+    let state = { players: [], games: [], rawRows: [], charts: {} };
+    let sortKey = 'leaderboardScore';
+    let filterKey = 'all';
+    let searchQuery = '';
+    let chartsLoaded = false;
+    let chartJsPromise = null;
+    let firstPaint = true;
+
+    // ===== UTILITY HELPERS =====
+    function safeStr(v) {
+      if (v == null || v === undefined) return '';
+      return String(v).trim();
+    }
+
+    function isYes(v) {
+      const s = safeStr(v).toLowerCase();
+      return s === 'yes' || s === 'y' || s === 'true' || s === '1';
+    }
+
+    function safeNum(v, fallback = 0) {
+      const n = parseFloat(safeStr(v));
+      return isNaN(n) ? fallback : n;
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function formatPct(n) {
+      return (Math.round(n * 1000) / 10).toFixed(1) + '%';
+    }
+
+    // ===== SCORE CALCULATION =====
+    function calcGameScore(row) {
+      if (isYes(row.Winner)) return 15;
+      let score = 0;
+      if (isYes(row.Suspect)) score += 3;
+      if (isYes(row.Weapon))  score += 3;
+      if (isYes(row.Room))    score += 3;
+      return score;
+    }
+
+    function getRank(totalScore) {
+      for (const r of RANKS) {
+        if (totalScore >= r.min) return r;
+      }
+      return RANKS[RANKS.length - 1];
+    }
+
+    function getNextRank(totalScore) {
+      const sorted = [...RANKS].sort((a, b) => a.min - b.min);
+      for (const r of sorted) {
+        if (totalScore < r.min) return r;
+      }
+      return null;
+    }
+
+    // ===== DATA PROCESSING =====
+    function processRows(rows) {
+      const validRows = rows.filter(r => safeStr(r.Player) && safeStr(r.Game));
+      const gameMap = {};
+      const playerMap = {};
+
+      validRows.forEach(row => {
+        const game = safeStr(row.Game);
+        const player = safeStr(row.Player);
+        const score = calcGameScore(row);
+        const won = isYes(row.Winner);
+        const suspectOk = isYes(row.Suspect);
+        const weaponOk = isYes(row.Weapon);
+        const roomOk = isYes(row.Room);
+
+        if (!gameMap[game]) gameMap[game] = { id: game, players: [], winner: null };
+        gameMap[game].players.push({
+          player, score, won, suspectOk, weaponOk, roomOk,
+          correct: (suspectOk ? 1 : 0) + (weaponOk ? 1 : 0) + (roomOk ? 1 : 0)
+        });
+        if (won) gameMap[game].winner = player;
+
+        if (!playerMap[player]) {
+          playerMap[player] = {
+            name: player,
+            games: [],
+            wins: 0,
+            correctSuspects: 0,
+            correctWeapons: 0,
+            correctRooms: 0
+          };
+        }
+        const pm = playerMap[player];
+        pm.games.push({ game, score, won, suspectOk, weaponOk, roomOk });
+        if (won) pm.wins++;
+        if (suspectOk) pm.correctSuspects++;
+        if (weaponOk) pm.correctWeapons++;
+        if (roomOk) pm.correctRooms++;
+      });
+
+      const games = Object.values(gameMap).sort((a, b) => safeNum(a.id) - safeNum(b.id));
+      const players = Object.values(playerMap).map(p => {
+        p.games.sort((a, b) => safeNum(a.game) - safeNum(b.game));
+        const scores = p.games.map(g => g.score);
+        const sortedScores = [...scores].sort((a, b) => b - a);
+        const topThree = sortedScores.slice(0, 3);
+        const gamesPlayed = p.games.length;
+        const totalScore = scores.reduce((s, v) => s + v, 0);
+        const leaderboardScore = topThree.reduce((s, v) => s + v, 0);
+        const averageScore = gamesPlayed ? totalScore / gamesPlayed : 0;
+        const totalCorrect = p.correctSuspects + p.correctWeapons + p.correctRooms;
+        const accuracy = gamesPlayed ? totalCorrect / (gamesPlayed * 3) : 0;
+        const bestGame = scores.length ? Math.max(...scores) : 0;
+        const rank = getRank(totalScore);
+        const nextRank = getNextRank(totalScore);
+        const winStreak = calcWinStreak(p.games);
+        const achievements = calcAchievements(p, { gamesPlayed, totalScore, accuracy, winStreak, bestGame });
+
+        return {
+          ...p,
+          gamesPlayed,
+          totalScore,
+          leaderboardScore,
+          averageScore,
+          accuracy,
+          bestGame,
+          topThreeScores: topThree,
+          rank,
+          nextRank,
+          winStreak,
+          achievements
+        };
+      });
+
+      players.sort((a, b) => {
+        if (b.leaderboardScore !== a.leaderboardScore) return b.leaderboardScore - a.leaderboardScore;
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.name.localeCompare(b.name);
+      });
+
+      return { players, games, rawRows: validRows };
+    }
+
+    function calcWinStreak(games) {
+      let max = 0, cur = 0;
+      games.forEach(g => {
+        if (g.won) { cur++; max = Math.max(max, cur); }
+        else cur = 0;
+      });
+      return max;
+    }
+
+    function calcAchievements(p, stats) {
+      const ach = [];
+      if (stats.bestGame === 15) ach.push({ name: '🏆 Perfect Case', locked: false });
+      if (p.wins >= 1) ach.push({ name: '🔍 First Victory', locked: false });
+      if (p.wins >= 3) ach.push({ name: '👑 Triple Crown', locked: false });
+      if (stats.accuracy >= 0.9 && stats.gamesPlayed >= 2) ach.push({ name: '🎯 Sharpshooter', locked: false });
+      if (stats.winStreak >= 2) ach.push({ name: '🔥 Hot Streak', locked: false });
+      if (stats.gamesPlayed >= 5) ach.push({ name: '📁 Case Veteran', locked: false });
+      if (stats.totalScore >= 60) ach.push({ name: '⭐ Elite Detective', locked: false });
+      if (p.correctSuspects >= 3) ach.push({ name: '🕵️ Suspect Expert', locked: false });
+      if (p.correctWeapons >= 3) ach.push({ name: '🔪 Weapon Specialist', locked: false });
+      if (p.correctRooms >= 3) ach.push({ name: '🏠 Room Navigator', locked: false });
+      const locked = ['🌟 Rising Star', '💎 Diamond Mind', '🦅 Eagle Eye'];
+      locked.forEach(name => {
+        if (!ach.find(a => a.name === name)) ach.push({ name, locked: true });
+      });
+      return ach.filter(a => !a.locked).concat(ach.filter(a => a.locked)).slice(0, 10);
+    }
+
+    // ===== LIGHTWEIGHT CSV PARSER (no PapaParse) =====
+    function normalizeHeader(h) {
+      const key = safeStr(h.replace(/^\ufeff/, '')).toLowerCase();
+      const map = { game: 'Game', player: 'Player', winner: 'Winner', suspect: 'Suspect', weapon: 'Weapon', room: 'Room', score: 'Score' };
+      return map[key] || safeStr(h.replace(/^\ufeff/, ''));
+    }
+
+    function parseCSV(text) {
+      if (!text || !text.trim()) return [];
+      // Must look like CSV, not an HTML error page
+      if (text.trimStart().startsWith('<')) return [];
+      const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(normalizeHeader);
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].split(',');
+        const row = {};
+        headers.forEach((h, j) => { if (h) row[h] = safeStr(vals[j]); });
+        if (row.Player && row.Game) rows.push(row);
+      }
+      return rows;
+    }
+
+    function showLoadError() {
+      const banner = document.getElementById('error-banner');
+      const msg = document.getElementById('error-message');
+      if (!banner || !msg) return;
+      if (location.protocol === 'file:') {
+        msg.textContent = 'Live data cannot load from a local file. Deploy to GitHub Pages or use Live Server.';
+      } else {
+        msg.textContent = 'Could not load case files from Google Sheets. Check your connection and try again.';
+      }
+      banner.classList.add('visible');
+    }
+
+    function hideLoadError() {
+      const banner = document.getElementById('error-banner');
+      if (banner) banner.classList.remove('visible');
+    }
+
+    // ===== DATA FETCHING =====
+    async function fetchData(forceRefresh = false) {
+      try {
+        let text = await fetchCSVText(forceRefresh);
+        let rows = parseCSV(text);
+
+        // Retry once if response was invalid (e.g. HTML error page)
+        if (rows.length === 0) {
+          text = await fetch(CSV_URL, { cache: 'no-store' })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+          csvTextPromise = Promise.resolve(text);
+          rows = parseCSV(text);
+        }
+
+        return rows;
+      } catch (err) {
+        console.error('Data fetch error:', err);
+        return [];
+      }
+    }
+
+    async function loadAndRender(isInitial = false) {
+      const rows = await fetchData(!isInitial);
+      state = processRows(rows);
+      if (isInitial) {
+        renderCritical();
+        document.getElementById('loader').classList.add('hidden');
+        if (state.players.length === 0) showLoadError();
+        else hideLoadError();
+        deferSecondaryRender();
+        firstPaint = false;
+      } else {
+        if (state.players.length === 0) showLoadError();
+        else hideLoadError();
+        renderAll(false);
+      }
+    }
+
+    function renderCritical() {
+      renderHero();
+      renderPodium();
+      renderLeaderboard();
+    }
+
+    function deferSecondaryRender() {
+      requestAnimationFrame(() => {
+        renderHallOfFame();
+        renderGameHistory();
+      });
+    }
+
+    function renderAll(includeCharts = true) {
+      renderCritical();
+      renderHallOfFame();
+      renderGameHistory();
+      if (includeCharts && chartsLoaded) renderCharts();
+    }
+
+    // ===== RENDER: HERO =====
+    function renderHero() {
+      const { players, games } = state;
+      const totalGames = games.length;
+      const totalWins = games.filter(g => g.winner).length;
+      const latestGame = games.length ? games[games.length - 1] : null;
+
+      document.getElementById('hero-game').textContent = latestGame
+        ? `Game of the Month — Case #${latestGame.id}${latestGame.winner ? ' · Solved by ' + latestGame.winner : ''}`
+        : 'Awaiting new cases...';
+
+      const stats = [
+        { el: document.querySelector('#hero-stats .hero-stat:nth-child(1) .hero-stat-value'), val: players.length },
+        { el: document.querySelector('#hero-stats .hero-stat:nth-child(2) .hero-stat-value'), val: totalGames },
+        { el: document.querySelector('#hero-stats .hero-stat:nth-child(3) .hero-stat-value'), val: totalWins }
+      ];
+      stats.forEach(s => {
+        if (!s.el) return;
+        if (firstPaint) s.el.textContent = s.val;
+        else animateCount(s.el, parseInt(s.el.textContent) || 0, s.val, 600);
+      });
+    }
+
+    // ===== RENDER: PODIUM =====
+    function renderPodium() {
+      const wrap = document.getElementById('podium-wrap');
+      const top3 = state.players.slice(0, 3);
+      const medals = ['🥈', '🥇', '🥉'];
+      const slots = ['second', 'first', 'third'];
+      const order = [1, 0, 2];
+
+      if (!top3.length) {
+        wrap.innerHTML = '<div class="empty-state">No detectives on file yet.</div>';
+        return;
+      }
+
+      wrap.innerHTML = order.map((idx, i) => {
+        const p = top3[idx];
+        if (!p) return '';
+        return `
+          <div class="podium-slot ${slots[i]}">
+            <div class="glass-card podium-card">
+              <div class="podium-medal">${medals[i]}</div>
+              <div class="podium-rank-num">RANK #${idx + 1}</div>
+              <div class="podium-name">${escapeHtml(p.name)}</div>
+              <div class="podium-score" data-count="${p.leaderboardScore}">0</div>
+              <div class="podium-meta">${p.wins} win${p.wins !== 1 ? 's' : ''} · ${p.gamesPlayed} game${p.gamesPlayed !== 1 ? 's' : ''}</div>
+              <span class="lb-rank-badge ${p.rank.cls}">${p.rank.name}</span>
+            </div>
+            <div class="podium-base"></div>
+          </div>`;
+      }).join('');
+
+      wrap.querySelectorAll('.podium-score').forEach(el => {
+        const target = parseInt(el.dataset.count, 10);
+        if (firstPaint) el.textContent = target;
+        else animateCount(el, parseInt(el.textContent) || 0, target, 600);
+      });
+    }
+
+    // ===== RENDER: LEADERBOARD =====
+    function getFilteredPlayers() {
+      let list = [...state.players];
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(p => p.name.toLowerCase().includes(q));
+      }
+      if (filterKey === 'winners') list = list.filter(p => p.wins > 0);
+      if (filterKey === 'veteran') list = list.filter(p => p.gamesPlayed >= 5);
+      list.sort((a, b) => {
+        const av = a[sortKey], bv = b[sortKey];
+        if (typeof av === 'string') return av.localeCompare(bv);
+        return bv - av;
+      });
+      return list;
+    }
+
+    function renderLeaderboard() {
+      const grid = document.getElementById('leaderboard-grid');
+      const list = getFilteredPlayers();
+
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty-state glass-card" style="padding:3rem">No detectives match your search.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map((p, i) => {
+        const globalRank = state.players.indexOf(p) + 1;
+        return `
+          <div class="glass-card lb-card" data-player="${escapeHtml(p.name)}" style="animation-delay:${i * 0.05}s">
+            <div class="lb-rank ${globalRank <= 3 ? 'top' : ''}">#${globalRank}</div>
+            <div class="lb-info">
+              <h3>${escapeHtml(p.name)} <span class="lb-rank-badge ${p.rank.cls}">${p.rank.name}</span></h3>
+              <div class="lb-stats">
+                <span class="lb-stat">Total: <strong>${p.totalScore}</strong></span>
+                <span class="lb-stat">Wins: <strong>${p.wins}</strong></span>
+                <span class="lb-stat">Games: <strong>${p.gamesPlayed}</strong></span>
+                <span class="lb-stat">Avg: <strong>${p.averageScore.toFixed(1)}</strong></span>
+                <span class="lb-stat">Accuracy: <strong>${formatPct(p.accuracy)}</strong></span>
+              </div>
+            </div>
+            <div class="lb-score-block">
+              <div class="lb-main-score">${p.leaderboardScore}</div>
+              <div class="lb-main-label">Leaderboard Score</div>
+              <button class="lb-open" data-player="${escapeHtml(p.name)}">Open Profile</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.lb-card, .lb-open').forEach(el => {
+        el.addEventListener('click', e => {
+          if (e.target.classList.contains('lb-open')) e.stopPropagation();
+          openModal(el.closest('[data-player]').dataset.player || el.dataset.player);
+        });
+      });
+    }
+
+    // ===== RENDER: HALL OF FAME =====
+    function renderHallOfFame() {
+      const grid = document.getElementById('hof-grid');
+      const { players } = state;
+      if (!players.length) {
+        grid.innerHTML = '<div class="empty-state">No records yet.</div>';
+        return;
+      }
+
+      const maxOf = (key, fmt = v => v) => {
+        const best = players.reduce((a, b) => (b[key] > a[key] ? b : a), players[0]);
+        return { name: best.name, value: fmt(best[key]) };
+      };
+
+      const records = [
+        { icon: '🏆', title: 'Most Wins', ...maxOf('wins') },
+        { icon: '👑', title: 'Highest Leaderboard Score', ...maxOf('leaderboardScore') },
+        { icon: '💎', title: 'Highest Total Score', ...maxOf('totalScore') },
+        { icon: '🎯', title: 'Highest Accuracy', ...maxOf('accuracy', formatPct) },
+        { icon: '🕵️', title: 'Most Correct Suspects', ...maxOf('correctSuspects') },
+        { icon: '🔪', title: 'Most Correct Weapons', ...maxOf('correctWeapons') },
+        { icon: '🏠', title: 'Most Correct Rooms', ...maxOf('correctRooms') },
+        { icon: '📁', title: 'Most Games Played', ...maxOf('gamesPlayed') },
+        { icon: '🔥', title: 'Longest Win Streak', ...maxOf('winStreak') }
+      ];
+
+      grid.innerHTML = records.map(r => `
+        <div class="glass-card hof-card">
+          <div class="hof-icon">${r.icon}</div>
+          <div class="hof-title">${r.title}</div>
+          <div class="hof-name">${escapeHtml(r.name)}</div>
+          <div class="hof-value">${r.value}</div>
+        </div>`).join('');
+    }
+
+    // ===== RENDER: CHARTS =====
+    const CHART_COLORS = ['#c9a227','#f0d060','#8b6914','#4a90a4','#6b8e4e','#9b59b6','#cd7f32','#b8c4ce'];
+
+    function chartDefaults() {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 400, easing: 'easeOutQuart' },
+        plugins: {
+          legend: { labels: { color: '#9a8b7a', font: { family: 'DM Sans' } } }
+        },
+        scales: {
+          x: { ticks: { color: '#9a8b7a' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#9a8b7a' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      };
+    }
+
+    function destroyCharts() {
+      Object.values(state.charts).forEach(c => { try { c.destroy(); } catch(e) {} });
+      state.charts = {};
+    }
+
+    function renderCharts() {
+      destroyCharts();
+      const { players } = state;
+      if (!players.length || typeof Chart === 'undefined') return;
+
+      const names = players.map(p => p.name);
+      const makeBar = (id, label, data, horizontal = false) => {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        const opts = chartDefaults();
+        if (horizontal) {
+          opts.indexAxis = 'y';
+          delete opts.scales;
+        }
+        state.charts[id] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: names,
+            datasets: [{ label, data, backgroundColor: CHART_COLORS.map(c => c + '99'), borderColor: CHART_COLORS, borderWidth: 1, borderRadius: 6 }]
+          },
+          options: opts
+        });
+      };
+
+      const allScores = state.rawRows.map(r => calcGameScore(r));
+      const dist = {};
+      allScores.forEach(s => { dist[s] = (dist[s] || 0) + 1; });
+      const distLabels = Object.keys(dist).sort((a, b) => a - b);
+      const distCtx = document.getElementById('chart-distribution');
+      if (distCtx) {
+        state.charts['chart-distribution'] = new Chart(distCtx, {
+          type: 'doughnut',
+          data: {
+            labels: distLabels.map(s => s + ' pts'),
+            datasets: [{ data: distLabels.map(k => dist[k]), backgroundColor: CHART_COLORS, borderColor: '#1a0f0a', borderWidth: 2 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, plugins: { legend: { position: 'right', labels: { color: '#9a8b7a' } } } }
+        });
+      }
+
+      makeBar('chart-average', 'Average', players.map(p => +p.averageScore.toFixed(1)));
+      makeBar('chart-wins', 'Wins', players.map(p => p.wins));
+      makeBar('chart-games', 'Games', players.map(p => p.gamesPlayed));
+      makeBar('chart-leaderboard', 'Leaderboard', players.map(p => p.leaderboardScore), true);
+    }
+
+    // ===== LAZY-LOAD CHART.JS (only when statistics section visible) =====
+    function loadChartJS() {
+      if (typeof Chart !== 'undefined') return Promise.resolve();
+      if (chartJsPromise) return chartJsPromise;
+      chartJsPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return chartJsPromise;
+    }
+
+    function setupChartLazyLoad() {
+      const sec = document.getElementById('statistics');
+      if (!sec || typeof IntersectionObserver === 'undefined') return;
+      const obs = new IntersectionObserver(async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        obs.disconnect();
+        try {
+          await loadChartJS();
+          chartsLoaded = true;
+          renderCharts();
+        } catch (e) { console.warn('Chart.js failed to load', e); }
+      }, { rootMargin: '300px' });
+      obs.observe(sec);
+    }
+
+    // ===== RENDER: GAME HISTORY =====
+    function renderGameHistory() {
+      const list = document.getElementById('game-list');
+      const { games } = state;
+
+      if (!games.length) {
+        list.innerHTML = '<div class="empty-state glass-card" style="padding:3rem">No cases archived yet.</div>';
+        return;
+      }
+
+      list.innerHTML = [...games].reverse().map(g => `
+        <div class="glass-card game-card" data-game="${escapeHtml(g.id)}">
+          <div class="game-header">
+            <div class="game-header-left">
+              <div class="game-num">#${escapeHtml(g.id)}</div>
+              <div>
+                <div class="game-title-text">Case File ${escapeHtml(g.id)}</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem">${g.players.length} detectives participated</div>
+              </div>
+            </div>
+            ${g.winner ? `<span class="game-winner-badge">🏆 ${escapeHtml(g.winner)}</span>` : ''}
+            <span class="game-chevron">▼</span>
+          </div>
+          <div class="game-body">
+            <div class="game-players">
+              ${g.players.sort((a, b) => b.score - a.score).map(pl => `
+                <div class="game-player ${pl.won ? 'winner' : ''}">
+                  <div class="gp-name">${pl.won ? '🏆 ' : ''}${escapeHtml(pl.player)}</div>
+                  <div class="gp-score">${pl.score} pts</div>
+                  <div class="gp-answers">
+                    <span class="gp-tag ${pl.suspectOk ? '' : 'wrong'}">Suspect ${pl.suspectOk ? '✓' : '✗'}</span>
+                    <span class="gp-tag ${pl.weaponOk ? '' : 'wrong'}">Weapon ${pl.weaponOk ? '✓' : '✗'}</span>
+                    <span class="gp-tag ${pl.roomOk ? '' : 'wrong'}">Room ${pl.roomOk ? '✓' : '✗'}</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`).join('');
+
+      list.querySelectorAll('.game-header').forEach(h => {
+        h.addEventListener('click', () => h.parentElement.classList.toggle('expanded'));
+      });
+    }
+
+    // ===== DETECTIVE DOSSIER MODAL =====
+    function openModal(playerName) {
+      const p = state.players.find(x => x.name === playerName);
+      if (!p) return;
+
+      document.getElementById('dossier-badge').textContent = p.name.charAt(0).toUpperCase();
+      document.getElementById('dossier-name').textContent = p.name;
+      const badge = document.getElementById('dossier-rank-badge');
+      badge.textContent = p.rank.name;
+      badge.className = 'lb-rank-badge ' + p.rank.cls;
+
+      const progressPct = p.nextRank
+        ? Math.min(100, ((p.totalScore - p.rank.min) / (p.nextRank.min - p.rank.min)) * 100)
+        : 100;
+
+      document.getElementById('dossier-body').innerHTML = `
+        <div class="dossier-grid">
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.leaderboardScore}</div><div class="dossier-stat-lbl">Leaderboard</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.totalScore}</div><div class="dossier-stat-lbl">Total Score</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.wins}</div><div class="dossier-stat-lbl">Wins</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.gamesPlayed}</div><div class="dossier-stat-lbl">Games</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.averageScore.toFixed(1)}</div><div class="dossier-stat-lbl">Average</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${formatPct(p.accuracy)}</div><div class="dossier-stat-lbl">Accuracy</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.correctSuspects}</div><div class="dossier-stat-lbl">Suspects</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.correctWeapons}</div><div class="dossier-stat-lbl">Weapons</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.correctRooms}</div><div class="dossier-stat-lbl">Rooms</div></div>
+          <div class="dossier-stat"><div class="dossier-stat-val">${p.bestGame}</div><div class="dossier-stat-lbl">Best Game</div></div>
+        </div>
+
+        <div class="dossier-section-title">Top Three Scores</div>
+        <div class="top-scores">${p.topThreeScores.map(s => `<span class="top-score-chip">${s} pts</span>`).join('') || '<span style="color:var(--text-muted)">No scores yet</span>'}</div>
+
+        <div class="dossier-section-title">Game History</div>
+        <div class="game-history-list">
+          ${p.games.map(g => `
+            <div class="gh-item ${g.won ? 'win' : ''}">
+              <span>Case #${escapeHtml(g.game)} ${g.won ? '🏆' : ''}</span>
+              <span style="color:var(--gold)">${g.score} pts</span>
+            </div>`).join('')}
+        </div>
+
+        <div class="dossier-section-title">Achievements</div>
+        <div class="achievements">${p.achievements.map(a => `<span class="achievement ${a.locked ? 'locked' : ''}">${a.name}</span>`).join('')}</div>
+
+        <div class="dossier-section-title">Rank Progress</div>
+        <div class="rank-progress">
+          <div class="rank-progress-bar"><div class="rank-progress-fill" style="width:${progressPct}%"></div></div>
+          <div class="rank-progress-text">${p.nextRank ? `${p.totalScore} / ${p.nextRank.min} pts to ${p.nextRank.name}` : 'Maximum rank achieved — Legendary status!'}</div>
+        </div>`;
+
+      document.getElementById('modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ===== COUNT UP ANIMATION =====
+    function animateCount(el, from, to, duration = 600) {
+      if (from === to) { el.textContent = to; return; }
+      const start = performance.now();
+      const step = now => {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(from + (to - from) * ease);
+        el.textContent = Number.isInteger(to) ? val : val.toFixed(1);
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = Number.isInteger(to) ? to : to.toFixed(1);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // ===== EVENT LISTENERS =====
+    function bindEvents() {
+      document.getElementById('search-input').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderLeaderboard();
+      });
+
+      document.getElementById('sort-select').addEventListener('change', e => {
+        sortKey = e.target.value;
+        renderLeaderboard();
+      });
+
+      document.getElementById('filter-group').addEventListener('click', e => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterKey = btn.dataset.filter;
+        renderLeaderboard();
+      });
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      const nav = document.getElementById('nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+      });
+
+      document.getElementById('nav-toggle').addEventListener('click', () => {
+        document.getElementById('nav-links').classList.toggle('open');
+      });
+
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', () => document.getElementById('nav-links').classList.remove('open'));
+      });
+
+      document.getElementById('error-retry').addEventListener('click', () => {
+        document.getElementById('loader').classList.remove('hidden');
+        loadAndRender(true).then(() => document.getElementById('loader').classList.add('hidden'));
+      });
+    }
+
+    // ===== INITIALIZATION =====
+    async function init() {
+      bindEvents();
+      setupChartLazyLoad();
+      // Kick off CSV fetch immediately — don't wait for effects or heavy libs
+      await loadAndRender(true);
+      setInterval(() => loadAndRender(false), REFRESH_MS);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
