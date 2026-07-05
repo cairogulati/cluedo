@@ -806,9 +806,10 @@
     }
 
     // ===== SCORE CALCULATION =====
+    // Winner: 6 pts + 3 per correct deduction · Non-winner: 3 per correct deduction
     function calcGameScore(row) {
-      if (isYes(row.Winner)) return 15;
       let score = 0;
+      if (isYes(row.Winner)) score += 6;
       if (isYes(row.Suspect)) score += 3;
       if (isYes(row.Weapon))  score += 3;
       if (isYes(row.Room))    score += 3;
